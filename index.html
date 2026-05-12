@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Projeto Sócio</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at top,#3b0000,#080808 55%,#000);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+.container{width:100%;max-width:460px;background:rgba(10,10,10,.96);border:1px solid #ff1c1c;border-radius:22px;padding:28px;box-shadow:0 0 35px rgba(255,0,0,.25)}
+h1{text-align:center;color:#ff2020;font-size:34px;margin-bottom:10px;text-transform:uppercase}
+.sub{text-align:center;color:#ccc;font-size:15px;line-height:1.5;margin-bottom:25px}
+label{display:block;margin-bottom:7px;font-weight:bold}
+input{width:100%;padding:14px;margin-bottom:15px;border-radius:12px;border:1px solid #ff2020;background:#000;color:#fff;font-size:16px;outline:none}
+button{width:100%;padding:16px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff0000,#8b0000);color:#fff;font-size:18px;font-weight:bold;cursor:pointer;text-transform:uppercase}
+.resultado{display:none;margin-top:22px;padding:18px;background:#050505;border:1px solid #333;border-radius:15px}
+.pix-code{background:#111;padding:12px;border-radius:10px;color:#ddd;word-break:break-all;font-size:13px;margin:12px 0;border:1px solid #222}
+.copy-btn{background:#222;margin-top:8px;font-size:15px}
+.erro{color:#ff4d4d;text-align:center;margin-top:12px;font-size:14px}
+.sucesso{color:#00ff88;text-align:center;margin-bottom:10px;font-weight:bold}
+.aviso{margin-top:18px;text-align:center;font-size:12px;color:#888;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Projeto Sócio</h1>
+<p class="sub">Defina o valor que deseja investir e clique em <strong>Virar Sócio</strong> para iniciar sua parceria no Projeto Sócio.</p>
+
+<label>Nome completo</label>
+<input id="name" type="text" placeholder="Ex: João Silva" />
+
+<label>Email</label>
+<input id="email" type="email" placeholder="Ex: cliente@email.com" />
+
+<label>CPF</label>
+<input id="cpf" type="text" placeholder="Somente números" />
+
+<label>Telefone</label>
+<input id="phone" type="text" placeholder="Ex: (11) 99999-9999" />
+
+<label>Definir valor do projeto</label>
+<input id="amount" type="number" min="4.5" step="0.01" placeholder="Ex: 1000" />
+
+<button onclick="criarPix()">Virar Sócio</button>
+
+<div id="erro" class="erro"></div>
+
+<div id="resultado" class="resultado">
+<div class="sucesso">Pix gerado com sucesso ✅</div>
+<p><strong>Status:</strong> <span id="status"></span></p>
+<p><strong>Valor:</strong> R$ <span id="valorGerado"></span></p>
+<p style="margin-top:12px;"><strong>Pix Copia e Cola:</strong></p>
+<div class="pix-code" id="pixCode"></div>
+<button class="copy-btn" onclick="copiarPix()">Copiar Pix</button>
+</div>
+
+<div class="aviso">O mercado financeiro envolve riscos. Participe com responsabilidade.</div>
+</div>
+
+<script>
+async function criarPix() {
+  const erro = document.getElementById("erro");
+  const resultado = document.getElementById("resultado");
+  erro.innerText = "";
+  resultado.style.display = "none";
+
+  const body = {
+    name: document.getElementById("name").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    cpf: document.getElementById("cpf").value.replace(/\D/g, ""),
+    phone: document.getElementById("phone").value.trim(),
+    amount: document.getElementById("amount").value
+  };
+
+  if (!body.name || !body.email || !body.cpf || !body.phone || !body.amount) {
+    erro.innerText = "Preencha todos os campos.";
+    return;
+  }
+
+  try {
+    const response = await fetch("/criar-pix", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+
+    if (!data.success) {
+      erro.innerText = data.message || "Erro ao gerar Pix.";
+      return;
+    }
+
+    document.getElementById("status").innerText = data.status;
+    document.getElementById("valorGerado").innerText = Number(data.amount).toFixed(2);
+    document.getElementById("pixCode").innerText = data.pixCode;
+    resultado.style.display = "block";
+  } catch (e) {
+    erro.innerText = "Erro de conexão com o servidor.";
+  }
+}
+
+function copiarPix() {
+  const pix = document.getElementById("pixCode").innerText;
+  navigator.clipboard.writeText(pix);
+  alert("Pix copiado com sucesso!");
+}
+</script>
+</body>
+</html>
